@@ -1,0 +1,135 @@
+[gd_scene load_steps=11 format=3 uid="uid://r81vp6oempai"]
+
+[ext_resource type="Texture2D" uid="uid://uymhbrwfhcxn" path="res://assets/Bg.png" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://5mrywjvvumma" path="res://main.gd" id="2_1bvp3"]
+[ext_resource type="FontFile" uid="uid://wuss5xfapgpa" path="res://assets/pixel_font.ttf" id="2_h2yge"]
+[ext_resource type="Script" uid="uid://py2i144uqauo" path="res://player.gd" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://dv0b2sm6f35n4" path="res://cpu.gd" id="4_7mycd"]
+[ext_resource type="Script" uid="uid://b53oy3gk1h6wf" path="res://ball.gd" id="4_lquwl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
+size = Vector2(16, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lquwl"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7mycd"]
+size = Vector2(1152, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_272bh"]
+size = Vector2(24, 664)
+
+[node name="Main" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("1_0xm2m")
+centered = false
+script = ExtResource("2_1bvp3")
+
+[node name="Player" type="StaticBody2D" parent="."]
+position = Vector2(50, 320)
+script = ExtResource("3_1bvp3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(8, 4)
+shape = SubResource("RectangleShape2D_1bvp3")
+
+[node name="ColorRect" type="ColorRect" parent="Player"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -56.0
+offset_right = 16.0
+offset_bottom = 64.0
+grow_vertical = 2
+
+[node name="Cpu" type="StaticBody2D" parent="."]
+position = Vector2(1102, 320)
+script = ExtResource("4_7mycd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cpu"]
+position = Vector2(-8, 0)
+shape = SubResource("RectangleShape2D_1bvp3")
+
+[node name="ColorRect" type="ColorRect" parent="Cpu"]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -60.0
+offset_bottom = 60.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Ball" type="CharacterBody2D" parent="."]
+position = Vector2(576, 320)
+collision_mask = 3
+script = ExtResource("4_lquwl")
+
+[node name="ColorRect" type="ColorRect" parent="Ball"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ball"]
+shape = SubResource("RectangleShape2D_lquwl")
+
+[node name="borders" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="topCollision" type="CollisionShape2D" parent="borders"]
+position = Vector2(576, -12)
+shape = SubResource("RectangleShape2D_7mycd")
+
+[node name="bottomCollision" type="CollisionShape2D" parent="borders"]
+position = Vector2(576, 660)
+shape = SubResource("RectangleShape2D_7mycd")
+
+[node name="scoreLeft" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="scoreLeft"]
+position = Vector2(-12, 324)
+shape = SubResource("RectangleShape2D_272bh")
+
+[node name="scoreRight" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="scoreRight"]
+position = Vector2(1164, 324)
+shape = SubResource("RectangleShape2D_272bh")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="PlayerScore" type="Label" parent="Hud"]
+offset_left = 456.0
+offset_top = 8.0
+offset_right = 506.0
+offset_bottom = 58.0
+theme_override_fonts/font = ExtResource("2_h2yge")
+theme_override_font_sizes/font_size = 50
+text = "0"
+
+[node name="CpuScore" type="Label" parent="Hud"]
+offset_left = 648.0
+offset_top = 8.0
+offset_right = 698.0
+offset_bottom = 58.0
+theme_override_fonts/font = ExtResource("2_h2yge")
+theme_override_font_sizes/font_size = 50
+text = "0"
+
+[node name="ballTimer" type="Timer" parent="."]
+one_shot = true
+autostart = true
+
+[connection signal="body_entered" from="scoreLeft" to="." method="_on_score_left_body_entered"]
+[connection signal="body_entered" from="scoreRight" to="." method="_on_score_right_body_entered"]
+[connection signal="timeout" from="ballTimer" to="." method="_on_ball_timer_timeout"]
